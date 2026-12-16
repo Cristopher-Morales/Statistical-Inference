@@ -318,16 +318,87 @@ def sqrt(x:float,x_0=None, tol=10**-6, n_max=10)->float:
         x_0=x/2
     return Newton_Raphson(lambda y: y**2-x,lambda y: 2*y, x_0=x_0,tol=tol,n_max=n_max)
 
-def erf(x:float, n_sum=90, tol=10**-12)->float:
-    int_value=0
-    for k in range(0,n_sum+1):
-        int_value_1 =int_value+((-1.0)**k)*x**(2*k+1)/((2*k+1)*factorial(k))
-        error = abs(int_value_1-int_value)
-        if (tol<=error):
-            int_value=int_value_1
-        else:
+def erf(x:float, n_sum=100, tol=10**-17)->float:
+    '''
+    Compute the error fuction using taylor series expansion,
+    suitable for small absolute values |x|<=1, for larger values, 
+    the scaled complementary error function erfcx(x) is preferred,
+      and erf(x) is computed using erfcx(x) and identities.
+    
+    Parameters
+    ----------
+    x : float
+        Point where erf(x) is evaluated.
+
+    Returns
+    -------
+    float
+        Numerical computation of erf(x).
+    '''
+    x2 = x * x
+    term = x
+    total = x
+    for n in range(1, n_sum):
+        term *= -x2 / n
+        delta = term / (2 * n + 1)
+        total += delta
+        if abs(delta) < tol * abs(total):
             break
-    return (2/SQRT_PI)*int_value
+    return (2.0 / SQRT_PI) * total
+
+def erfcx(x: float) -> float:
+    """Computes scaled complementary error function exp(x^2) * erfc(x) for x >= 0.
+    
+    Parameters
+    ----------
+    x_0 : float
+        Point where erfcx(x) is evaluated.
+
+    Returns
+    -------
+    float
+        Numerical estimation of the erfcx(x).
+    
+    Note
+    ----
+    The method computes the erfcx(x) using three different approaches depending on the 
+    magnitude of x.
+
+    if x<1.0: erf(x) is computed using taylor series. Then the following identity is used:
+        $$erfcx(x)=exp(x^2)*(1-erf(x))$$
+    
+        
+    if x<16.0: Continued fraction is used due to provide numerical stability and improve accuracy.
+        n=200 levels are used to provide sufficient accuracy.
+    
+        
+    else:
+        Asymptotic Series and Horner's method for fast polynomial evaluation is used.
+        6 terms of the Asymptotic series are used to provide 64-bit precision. 
+    """
+    if x == 0.0:
+        return 1.0
+
+    if x < 1.0:
+        return exp(x**2) * (1.0 - erf(x))
+
+    # Intermediate x: Laplace's Continued Fraction (bottom-up)
+    if x < 16.0:
+        cf = x
+        for k in range(200, 0, -1):
+            cf = x + (0.5 * k) / cf
+        return 1.0 / (SQRT_PI * cf)
+
+    # Large x: Truncated Asymptotic Series (using Horner's methodfor fast polynomial evaluation)
+    inv_2x2 = 0.5 / (x**2)
+    # 6 terms are used and Horner's method is used
+    poly = 1.0 - 9.0 * inv_2x2
+    poly = 1.0 - 7.0 * inv_2x2 * poly
+    poly = 1.0 - 5.0 * inv_2x2 * poly
+    poly = 1.0 - 3.0 * inv_2x2 * poly
+    poly = 1.0 - 1.0 * inv_2x2 * poly
+    
+    return poly / (SQRT_PI * x)
 
 def dotProduct(x:Any, y:Any)->float:
     assert len(x)==len(y), f'list of number does not have the same length ({len(x)} != {len(y)})!! '

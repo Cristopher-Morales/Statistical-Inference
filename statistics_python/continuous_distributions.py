@@ -7,7 +7,7 @@ Module implementing classes for continuous distributions commonly used in statis
 
 """
 
-from mathematics import SQRT_PI, SQRT_2, exp, sqrt, erf, gamma, checkInteger, Newton_Raphson, ln
+from mathematics import SQRT_PI, SQRT_2, exp, sqrt, erf, gamma, checkInteger, Newton_Raphson, ln, erfcx
 
 
 class Uniform():
@@ -43,14 +43,14 @@ class Uniform():
 
     def Density(self, x) -> float:
         r"""Method for computing Probability Density Function (PDF) of the Uniform distribution.
-        
+
         $$f(x) = \left\lbrace\begin{array}{cc}1 / (b - a)&\;  \mathrm{if}\; a <= x <= b,\\ 0,&\ \mathrm{otherwise}\end{array}\right.$$
-        
+
         Parameters
         ----------
         x : float
             Point where the probability density function is evaluated.
-        
+
         Returns
         ------
         float
@@ -75,9 +75,9 @@ class Uniform():
         r"""Compute the Cumulative Distribution Function(CDF) of the continuous Uniform distribution.
 
         $$F(x) =\left\lbrace\begin{array}{cc}0,& & x < a, \\ \dfrac{x-a}{b-a}, & a \leq x \leq b, \\1, & x > b.\end{array}\right.$$
-        
-        
-        
+
+
+
         Parameters
         ----------
         x : float
@@ -99,10 +99,11 @@ class Uniform():
 
         if x < self.a:
             return 0
-        elif self.a <= x or x < self.b:
+        if self.a <= x or x < self.b:
             return (x-self.a)/(self.b-self.a)
-        else:
-            return 1
+        
+        return 1
+
 
     def Probability(self, x, y) -> float:
         r"""Compute the Probability of the continuous Uniform distribution.
@@ -122,14 +123,12 @@ class Uniform():
         """
         if x > y:
             raise ValueError(f'{x} must be smaller than {y}')
-        elif x == y:
-            return 0
-        else:
-            return self.Distribution(y)-self.Distribution(x)
+        
+        return 0 if x==y else self.Distribution(y)-self.Distribution(x)
 
     def inv(self, z: float) -> float:
         r"""Compute the inverse of the continuous Uniform distribution.
-        
+
         Parameters
         ----------
         z : float
@@ -139,7 +138,7 @@ class Uniform():
         --------
         float
             Inverse value which its cumulative probability is z..
-        
+
         Note
         ----
         z argument must be a valid probability between 0 and 1
@@ -155,12 +154,12 @@ class Exponential():
 
     $$f(x) = \left\lbrace\begin{array}{cc}(1/\lambda) * \exp(-x/\lambda),& if\;x\geq 0\\ 0,  &  \mathrm{otherwise}\end{array}\right.$$
 
-    
+
     Parameters
     ----------
     param_lambda : float
         rate lambda parameter of the exponential distribution. It must be a positive real number.
-    
+
     Note
     ----
     It uses the rate parameter definition. In case that lambda represents the scale parameter,
@@ -179,14 +178,14 @@ class Exponential():
 
     def Density(self, x):
         r"""Compute Probability Density Function (PDF) of the Exponential distribution.
-        
+
         $$f(x) = \left\lbrace\begin{array}{cc}(1/\lambda) * \exp(-x/\lambda),& if\;x\geq 0\\ 0,  &  \mathrm{otherwise}\end{array}\right.$$
-        
+
         Parameters
         ----------
         x : float
             Point where the probability density function is evaluated.
-        
+
         Returns
         ------
         float
@@ -201,16 +200,13 @@ class Exponential():
         The probability density has exponential shape when x>=0
         and zero when x<0.
         """
-        if (x < 0):
-            return 0
-        else:
-            return 1.0/self.param_lambda * exp(-x/self.param_lambda)
+        return 0 if (x < 0) else 1.0/self.param_lambda * exp(-x/self.param_lambda)
 
     def Distribution(self, x):
         r"""Compute the Cumulative Distribution Function(CDF) of the Exponential distribution.
 
         $$F(x) =\left\lbrace\begin{array}{cc}1-\exp(-x/\lambda), & x\geq 0, \\0, & x <0 \end{array}\right.$$
-        
+
         Parameters
         ----------
         x : float
@@ -221,10 +217,7 @@ class Exponential():
         float
             Cumulative probability up to x, i.e. $P(X\leq x)$.
         """
-        if x < 0:
-            return 0
-        else:
-            return 1.0 - exp(-x/self.param_lambda)
+        return 0 if x<0 else 1.0 - exp(-x/self.param_lambda)
 
     def Probability(self, x, y):
         r"""Compute the Probability of the continuous Uniform distribution.
@@ -244,16 +237,14 @@ class Exponential():
         """
         if x > y:
             raise ValueError(f'{x} must be smaller than  {y}')
-        elif x == y:
-            return 0
-        else:
-            return self.Distribution(y)-self.Distribution(x)
+        
+        return 0 if x==y else self.Distribution(y)-self.Distribution(x)
 
     def inv(self, z: float) -> float:
         r"""Compute the inverse of the Exponential distribution.
 
         $$x=F^{-1}(z)$$
-        
+
         Parameters
         ----------
         z : float
@@ -263,7 +254,7 @@ class Exponential():
         --------
         float
             Inverse value which its Cumulative probability is z.
-        
+
         Note
         ----
         z argument must be a valid probability between 0 and 1
@@ -281,7 +272,7 @@ class Normal():
         The localization(mean) parameter (denoted as $\mu$).
     varianza : float
         The scale(varianza) parameter (denoted as $\sigma^2$). Must be > 0.
-    
+
     Note
     ----
     When mean or varianza are not given as argument, a Standard Normal distribution is assumed
@@ -313,7 +304,7 @@ class Normal():
         ----------
         x : float
             Point where the probability density function is evaluated.
-        
+
         Returns
         ------
         float
@@ -321,11 +312,11 @@ class Normal():
         """
         return self.normalFactor * exp(-0.5*((x-self.mean)/self.standardDeviation)**2)
 
-    def Distribution(self, x):
-        r"""Compute the Cumulative Distribution Function(CDF) of the Exponential distribution.
+    def Distribution(self, x:float)->float:
+        r"""Compute the Cumulative Distribution Function(CDF) of the Normall distribution.
 
         $$F(x)=P(X\leq x)$$
-        
+
         Parameters
         ----------
         x : float
@@ -335,7 +326,7 @@ class Normal():
         --------
         float
             Cumulative probability up to x, i.e. $$P(X\leq x)$$.
-        
+
         Note
         ----
         The probability value is computed using the erf function defined in mathematics.py
@@ -345,10 +336,19 @@ class Normal():
         # normalization is applied $$Z=(x-\mu)/\sigma$$
 
         normalized_x = (x-self.mean)/(SQRT_2*self.standardDeviation)
-        if x >= 0:
-            return 0.5*(1 + erf(normalized_x))
+
+        # probability of the left size of the normal distribution when normalized value is smaller than zero
+        prob_tail=0.0
+
+        # To avoid overflow representation due to huge exponential number
+        # cumulative probability distribution is set to zero for large numbers 
+        if abs(normalized_x) > 26.5:
+            pass
         else:
-            return 0.5*(1 - erf(-1.0*normalized_x))
+            prob_tail = 0.5 * exp(-normalized_x * normalized_x) * erfcx(abs(normalized_x))
+
+        return prob_tail if normalized_x < 0.0 else 1.0 - prob_tail
+         
 
     def Probability(self, x, y):
         r"""Compute the Probability of the Normal distribution.
@@ -377,7 +377,7 @@ class Normal():
         r"""Compute the inverse of the Normal distribution.
 
         $$x=F^{-1}(z)$$
-        
+
         Parameters
         ----------
         z : float
@@ -387,7 +387,7 @@ class Normal():
         --------
         float
             Inverse value which its Cumulative probability is z.
-        
+
         Note
         ----
         z argument must be a valid probability between 0 and 1.
@@ -420,9 +420,9 @@ class Gamma():
     """
 
     def __init__(self, alpha: float, beta: float | None = None):
-        if (alpha is None or checkInteger(alpha)):
+        if (alpha is None or alpha < 0):
             raise ValueError(
-                f'{alpha} parameter must be an positive integer or half-integer')
+                f'{alpha} parameter must be an positive real value')
         else:
             self.alpha = alpha
         if (beta is None):
@@ -450,6 +450,29 @@ class Gamma():
         if x < 0:
             return 0
         return self._gammaFactor * exp(-x/self.beta)*x**(self.alpha-1.0)
+
+    def Distribution(self, x):
+        r"""Compute the Cumulative Distribution Function(CDF) of the Gamma distribution.
+
+        $$F(x)=P(X\leq x)$$
+
+        Parameters
+        ----------
+        x : float
+            Point where the Cumulative Distribution Function is evaluated.
+
+        Returns
+        --------
+        float
+            Cumulative probability up to x, i.e. $$P(X\leq x)$$.
+
+        Note
+        ----
+        The probability value is computed using the incomplete gamma function defined in mathematics.py
+        For more information, please read that file.
+        """
+
+        pass
 
 
 class chiSquared(Gamma):
