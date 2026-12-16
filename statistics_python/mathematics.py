@@ -382,14 +382,14 @@ def erfcx(x: float) -> float:
     if x < 1.0:
         return exp(x**2) * (1.0 - erf(x))
 
-    # Intermediate x: Laplace's Continued Fraction (bottom-up)
+    # Intermediate x: Laplace's Continued Fraction
     if x < 16.0:
         cf = x
         for k in range(200, 0, -1):
             cf = x + (0.5 * k) / cf
         return 1.0 / (SQRT_PI * cf)
 
-    # Large x: Truncated Asymptotic Series (using Horner's methodfor fast polynomial evaluation)
+    # Large x: Truncated Asymptotic Series (using Horner's method for fast polynomial evaluation)
     inv_2x2 = 0.5 / (x**2)
     # 6 terms are used and Horner's method is used
     poly = 1.0 - 9.0 * inv_2x2
@@ -397,7 +397,7 @@ def erfcx(x: float) -> float:
     poly = 1.0 - 5.0 * inv_2x2 * poly
     poly = 1.0 - 3.0 * inv_2x2 * poly
     poly = 1.0 - 1.0 * inv_2x2 * poly
-    
+
     return poly / (SQRT_PI * x)
 
 def dotProduct(x:Any, y:Any)->float:
